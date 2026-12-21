@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="FNB Clone — a clearly labelled educational banking UI demo. Not affiliated with FNB. No real banking. Fictional demo data only.">
+<meta name="theme-color" content="#007a7a">
+<title>FNB Clone — Demo Banking App (Educational)</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23007a7a'/%3E%3Ctext x='50' y='62' font-size='38' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="demo-banner" role="alert">
+  <strong>DEMO</strong> — Educational UI clone. Not affiliated with FNB. No real banking. <u>Do not enter real credentials.</u> All data is fictional.
+</div>
+
+<!-- LOGIN -->
+<section id="loginView" class="login-view" aria-label="Demo login">
+  <div class="login-card">
+    <div class="wordmark">FNB Clone <span class="demo-badge">DEMO</span></div>
+    <p class="login-sub">Educational banking interface demo</p>
+    <div class="demo-notice">
+      This is <strong>not</strong> the real FNB app and is not affiliated with FNB or FirstRand.
+      Enter <strong>any 4 digits</strong> to explore. Your PIN is never sent or stored anywhere — it is checked only in this page and immediately discarded.
+    </div>
+    <div class="avatar" aria-hidden="true">D</div>
+    <h1>Welcome, Demo User</h1>
+    <p class="muted">Enter any 4-digit demo PIN</p>
+    <div class="pin-dots" id="pinDots" aria-label="PIN entry progress">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div class="pin-pad" id="pinPad" role="group" aria-label="Demo PIN pad"></div>
+    <button class="btn ghost" id="clearPin" type="button">Clear</button>
+    <p class="tiny muted">Demo only · No account access · No network requests with credentials · Fictional balances</p>
+  </div>
+</section>
+
+<!-- APP -->
+<div id="appView" class="app hidden">
+  <aside class="sidebar" aria-label="Sidebar navigation">
+    <div class="wordmark light">FNB Clone <span class="demo-badge">DEMO</span></div>
+    <nav class="side-nav" id="sideNav"></nav>
+    <div class="side-foot">
+      <button class="btn outline-light" id="themeBtnSide" type="button">Toggle theme</button>
+      <button class="btn outline-light" id="logoutBtnSide" type="button">Log out (demo)</button>
+      <p class="tiny">Educational demo. Not FNB.</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <p class="muted tiny" id="greeting">Good day</p>
+        <h2 id="pageTitle">Home</h2>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark / light theme">◐</button>
+        <button class="icon-btn" id="notifBtn" type="button" aria-label="Notifications">🔔<span class="dot" id="notifDot"></span></button>
+        <button class="avatar small" id="profileBtn" type="button" aria-label="Profile">D</button>
+      </div>
+    </header>
+
+    <!-- HOME -->
+    <section class="view" data-view="home">
+      <div class="hero-card">
+        <div class="row between"><span class="muted-light">Total demo balance</span>
+          <button class="chip" id="toggleBalance" type="button" aria-pressed="false">Hide</button></div>
+        <div class="hero-balance" id="totalBalance">R 0.00</div>
+        <p class="muted-light tiny">Fictional ZAR balances · Demo User · eBucks-style points: <strong>12,450 pts (demo)</strong></p>
+        <div class="hero-actions">
+          <button class="btn white" data-go="pay" type="button">Pay</button>
+          <button class="btn glass" data-go="pay" data-mode="transfer" type="button">Transfer</button>
+          <button class="btn glass" data-go="more" type="button">More</button>
+        </div>
+      </div>
+
+      <h3>Quick actions</h3>
+      <div class="quick-grid" id="quickGrid"></div>
+
+      <div class="row between"><h3>My accounts <span class="demo-badge">DEMO</span></h3><span class="muted tiny">Fictional</span></div>
+      <div class="accounts" id="accounts"></div>
+
+      <div class="row between"><h3>Recent transactions</h3><button class="link-btn" data-go="transactions" type="button">See all</button></div>
+      <div class="tx-list" id="recentTx"></div>
+    </section>
+
+    <!-- PAY -->
+    <section class="view hidden" data-view="pay">
+      <div class="segmented" role="tablist" aria-label="Payment type">
+        <button class="seg active" data-mode="pay" type="button">Pay beneficiary</button>
+        <button class="seg" data-mode="transfer" type="button">Transfer</button>
+        <button class="seg" data-mode="airtime" type="button">Airtime / Data</button>
+        <button class="seg" data-mode="ewallet" type="button">eWallet-style send</button>
+      </div>
+
+      <form id="payForm" class="card form" novalidate>
+        <p class="demo-inline">Demo payment — no real money moves. Nothing is sent to a server.</p>
+        <label>From account
+          <select id="fromAccount" required></select>
+        </label>
+        <label id="beneficiaryWrap">Beneficiary
+          <select id="beneficiary"></select>
+        </label>
+        <label id="recipientWrap" class="hidden">Recipient (demo name / number)
+          <input id="recipient" type="text" autocomplete="off" placeholder="e.g. Demo Friend or 082 000 0000" maxlength="60">
+        </label>
+        <label>Amount (ZAR)
+          <input id="amount" type="number" inputmode="decimal" min="1" step="0.01" placeholder="0.00" required>
+        </label>
+        <div class="amount-chips" id="amountChips"></div>
+        <label>Reference
+          <input id="reference" type="text" autocomplete="off" placeholder="Demo payment" maxlength="40">
+        </label>
+        <p class="error hidden" id="payError" role="alert"></p>
+        <button class="btn primary big" type="submit">Review demo payment</button>
+      </form>
+
+      <div class="card hidden" id="confirmCard">
+        <h3>Confirm demo payment</h3>
+        <dl class="confirm-list" id="confirmList"></dl>
+        <div class="row gap">
+          <button class="btn ghost flex" id="cancelConfirm" type="button">Back</button>
+          <button class="btn primary flex" id="confirmPay" type="button">Confirm (demo)</button>
+        </div>
+      </div>
+
+      <div class="card success-card hidden" id="successCard" role="status">
+        <div class="success-icon">✓</div>
+        <h3>Demo payment successful</h3>
+        <p id="successText" class="muted"></p>
+        <button class="btn primary" data-go="home" type="button">Done</button>
+      </div>
+
+      <h3>Beneficiaries <span class="demo-badge">DEMO</span></h3>
+      <div class="list" id="beneficiaryList"></div>
+      <form id="addBeneficiaryForm" class="card form" novalidate>
+        <h4>Add demo beneficiary</h4>
+        <label>Name <input id="newBenName" type="text" autocomplete="off" maxlength="40" placeholder="Demo name"></label>
+        <label>Bank (fictional) <input id="newBenBank" type="text" autocomplete="off" maxlength="40" placeholder="Demo Bank"></label>
+        <button class="btn secondary" type="submit">Add beneficiary (local only)</button>
+      </form>
+    </section>
+
+    <!-- CARDS -->
+    <section class="view hidden" data-view="cards">
+      <div class="bank-card" id="bankCard">
+        <div class="row between"><span class="wordmark light small-mark">FNB Clone</span><span class="demo-badge">DEMO CARD</span></div>
+        <div class="chip-sim" aria-hidden="true"></div>
+        <div class="card-number" id="cardNumber">•••• •••• •••• 4821</div>
+        <div class="row between muted-light tiny"><span>DEMO USER</span><span>EXPIRES 12/29</span><span>DEBIT</span></div>
+        <div class="frozen-overlay hidden" id="frozenOverlay">CARD FROZEN (DEMO)</div>
+      </div>
+      <div class="card">
+        <div class="row between"><div><strong>Freeze card</strong><p class="muted tiny">Demo toggle — stored only in this browser.</p></div>
+          <button class="switch" id="freezeToggle" type="button" role="switch" aria-checked="false" aria-label="Freeze demo card"><span></span></button></div>
+        <div class="row between"><div><strong>Show card number</strong><p class="muted tiny">Fictional number, safe to reveal.</p></div>
+          <button class="switch" id="showCardToggle" type="button" role="switch" aria-checked="false" aria-label="Show fictional card number"><span></span></button></div>
+        <div class="row between"><div><strong>Online payments</strong><p class="muted tiny">Demo setting.</p></div>
+          <button class="switch on" id="onlineToggle" type="button" role="switch" aria-checked="true" aria-label="Online payments demo setting"><span></span></button></div>
+      </div>
+      <div class="card">
+        <h3>Card limits (demo)</h3>
+        <label class="range-label">ATM limit <span id="atmLimitVal">R 5,000</span>
+          <input type="range" id="atmLimit" min="0" max="20000" step="500" value="5000"></label>
+        <label class="range-label">Online limit <span id="onlineLimitVal">R 10,000</span>
+          <input type="range" id="onlineLimit" min="0" max="50000" step="1000" value="10000"></label>
+      </div>
+    </section>
+
+    <!-- TRANSACTIONS -->
+    <section class="view hidden" data-view="transactions">
+      <div class="card form">
+        <label>Search transactions
+          <input id="txSearch" type="search" placeholder="Search demo transactions…" autocomplete="off">
+        </label>
+        <div class="segmented" id="txFilter">
+          <button class="seg active" data-filter="all" type="button">All</button>
+          <button class="seg" data-filter="in" type="button">Money in</button>
+          <button class="seg" data-filter="out" type="button">Money out</button>
+        </div>
+      </div>
+      <div class="tx-list" id="allTx"></div>
+      <p class="muted center hidden" id="txEmpty">No demo transactions match your search.</p>
+    </section>
+
+    <!-- MORE -->
+    <section class="view hidden" data-view="more">
+      <div class="card profile-card">
+        <div class="avatar">D</div>
+        <div><strong>Demo User</strong><p class="muted tiny">demo.user@example.invalid · Fictional profile</p>
+        <span class="demo-badge">DEMO ACCOUNT</span></div>
+      </div>
+      <div class="menu" id="moreMenu"></div>
+      <div class="card">
+        <h3>Settings</h3>
+        <div class="row between"><span>Dark theme</span>
+          <button class="switch" id="darkToggle" type="button" role="switch" aria-checked="false" aria-label="Dark theme"><span></span></button></div>
+        <div class="row between"><span>Hide balances by default</span>
+          <button class="switch" id="hideDefaultToggle" type="button" role="switch" aria-checked="false" aria-label="Hide balances by default"><span></span></button></div>
+        <div class="row between"><span>Demo notifications</span>
+          <button class="switch on" id="notifToggle" type="button" role="switch" aria-checked="true" aria-label="Demo notifications"><span></span></button></div>
+        <hr>
+        <button class="btn secondary" id="resetDemo" type="button">Reset demo data</button>
+        <button class="btn danger-ghost" id="logoutBtn" type="button">Log out (demo)</button>
+      </div>
+      <div class="card">
+        <h3>QR pay (demo)</h3>
+        <div class="qr-demo" aria-label="Decorative demo QR placeholder, not scannable for payment">
+          <span>QR</span><small>DEMO ONLY<br>Not a real payment code</small>
+        </div>
+        <p class="muted tiny center">Decorative placeholder. Do not use for real payments.</p>
+      </div>
+    </section>
+
+    <!-- NOTIFICATIONS -->
+    <section class="view hidden" data-view="notifications">
+      <div class="list" id="notifList"></div>
+      <button class="btn secondary" id="markRead" type="button">Mark all as read</button>
+    </section>
+
+    <footer class="footer">
+      <strong>DEMO</strong> — FNB Clone is an educational UI demo, not affiliated with FNB / FirstRand.
+      No real banking, no real accounts, fictional data only. Do not enter real credentials.
+    </footer>
+  </main>
+
+  <nav class="bottom-nav" id="bottomNav" aria-label="Main navigation"></nav>
+</div>
+
+<div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
